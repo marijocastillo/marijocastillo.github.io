@@ -319,3 +319,16 @@ h1,h2,h3,.gr,.fr{font-family:Imbue,"Times New Roman",serif;font-weight:300;line-
 .bo .dib{--w:calc((var(--vh) - var(--pie-b) - 50px)/1.57)}
 .bo .pie{bottom:var(--pie-b)}
 }
+/* version quieta en telefonos: primero las frases, despues el dibujo solo, al final la nota. Nada encima de nada */
+.fr-q{display:none}.sin-auto .pausa-b{display:none}
+@media(max-width:820px),(orientation:landscape) and (max-height:500px){
+.quieto .bo .fija{--dw:94vw;--alto:calc(var(--dw)*1.57 + 10vw);display:grid;grid-template-columns:100%;height:auto;aspect-ratio:auto}
+.quieto .bo .lap,.quieto .bo .corre.a,.quieto .bo .agu{position:relative;grid-area:3/1;height:var(--alto);top:0;bottom:auto}
+.quieto .bo .dib{--w:var(--dw);top:5vw}
+.quieto .bo .fr1,.quieto .bo .fr2,.quieto .bo .fr-q,.quieto .bo .pie{position:static;width:auto;height:auto;margin:0;padding:0 20px;background:none;transform:none;grid-column:1}
+.quieto .bo .fr1,.quieto .bo .fr2,.quieto .bo .fr-q{display:block;font-family:Imbue,"Times New Roman",serif;font-weight:300;font-size:clamp(24px,7.6vw,40px);line-height:1.08;max-width:none}
+.quieto .bo .fr1{grid-row:1;padding-top:14vw}.quieto .bo .fr2{grid-row:2;padding-top:6vw;padding-bottom:4vw}
+.quieto .bo .fr-q{grid-row:4;padding-top:8vw}.quieto .bo .pie{grid-row:5;padding-top:5vw;padding-bottom:14vw}
+.quieto .bo .fr3{display:none}
+}
+@media(orientation:landscape) and (max-height:500px){.quieto .bo .fija{--dw:calc((var(--vh) - 96px)/1.57);--alto:calc(var(--dw)*1.57 + 16px)}.quieto .bo .dib{top:8px}}

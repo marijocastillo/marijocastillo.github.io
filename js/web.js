@@ -18,7 +18,7 @@ const arriba = e => { let n = 0; while (e) { n += e.offsetTop; e = e.offsetParen
 
 /* ---------- escenas: cada una mide una vez y pinta con el scroll ---------- */
 const def = [];
-const vp = $('#vp'), vids = $$('video.v'), pb = $('.pausa-b'), grano = $('.grano'), tactil = matchMedia('(max-width:820px),(pointer:coarse)'), corto = matchMedia('(orientation:landscape) and (max-height:500px)'); let parado = quieto();
+const vp = $('#vp'), vids = $$('video.v'), pb = $('.pausa-b'), grano = $('.grano'), tactil = matchMedia('(max-width:820px),(pointer:coarse)'), corto = matchMedia('(orientation:landscape) and (max-height:500px)'); let parado = false;
 const tapa = (v, si) => { if (v && v._tapado !== si) { v._tapado = si; turno() } };
 vids.forEach(v => { if (v.closest('.por-s')) v._tapado = true });
 const escena = (sel, hace) => $$(sel).forEach(e => { const pinta = hace(e); def.push({ e, pinta }) });
@@ -149,17 +149,19 @@ const todos = [...(vp ? [vp] : []), ...vids];
 /* las capas que se abren con recorte no se miden solas: valen lo que vale su escena (si estan tapadas ya lo dice _tapado) */
 const base = v => (v.closest('.por-s') && vp) || (!movil && v.closest('.pro-s') && vids.find(x => x.closest('.pro-s'))) || v, aLaVista = v => base(v)._ve || 0;
 function turno() {
-  let l = todos.filter(v => !parado && !v._tapado && aLaVista(v) > .05 && !R.classList.contains('con-menu'));
+  let l = todos.filter(v => !parado && (v === vp || !quieto()) && !v._tapado && aLaVista(v) > .05 && !R.classList.contains('con-menu'));
   if (tactil.matches && l.length > 1) l = [l.reduce((a, b) => aLaVista(b) > aLaVista(a) ? b : a)];
-  todos.forEach(v => { if (!l.includes(v)) { if (!v.paused) v.pause() } else if (v.paused) v.play().catch(() => {}) });
+  todos.forEach(v => { if (!l.includes(v)) { if (!v.paused) v.pause() } else if (v.paused) v.play().catch(e => { if (v === vp && e.name === 'NotAllowedError') R.classList.add('sin-auto') }) });
 }
+/* si el telefono no deja arrancar solo (ahorro de bateria), arranca con el primer toque */
+['touchend', 'click'].forEach(n => addEventListener(n, () => turno(), { passive: true }));
 /* cuanto de cada video esta a la vista */
 const iv = new IntersectionObserver(x => { x.forEach(q => { q.target._ve = q.isIntersecting ? q.intersectionRect.height / Math.min(q.boundingClientRect.height || 1, innerHeight) : 0 }); turno() }, { threshold: [0, .1, .25, .4, .55, .7, .85, 1] });
 const cerca = new IntersectionObserver(x => x.forEach(q => { const v = q.target; if (q.isIntersecting && v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; turno() } }), { rootMargin: '25% 0px' });
 vids.forEach(v => { cerca.observe(v); iv.observe(v) });
 if (vp) {
   vp.src = `${RAIZ}video/portada-${matchMedia('(max-aspect-ratio:1/1)').matches ? 'alto' : 'ancho'}.mp4?v=${vp.dataset.v}`; vp._ve = true;
-  vp.addEventListener('playing', () => vp.classList.add('va'), { once: true }); iv.observe(vp);
+  vp.addEventListener('playing', () => { vp.classList.add('va'); R.classList.remove('sin-auto') }); iv.observe(vp);
   const rotulo = () => { pb.setAttribute('aria-pressed', parado); pb.firstElementChild.textContent = parado ? T.por.reproducir : T.por.pausar; grano.classList.toggle('va', !parado) };
   pb.addEventListener('click', () => { parado = !parado; if (vp.preload === 'none') vp.preload = 'auto'; rotulo(); turno() }); rotulo();
 }
