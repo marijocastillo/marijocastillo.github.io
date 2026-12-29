@@ -285,3 +285,37 @@ h1,h2,h3,.gr,.fr{font-family:Imbue,"Times New Roman",serif;font-weight:300;line-
 @media(min-width:821px){.cit-m img{width:calc(var(--eje) + 1px);object-position:40% 45%!important}}
 @media print{.cab,.cta,.aviso,.avance{display:none}}
 .mueve .id [data-id-zoom]{will-change:transform}
+
+/* ============ arreglos de celular ============ */
+/* sin grano en pantallas tactiles: la mezcla animada sobre video traba el telefono */
+@media(max-width:820px),(pointer:coarse){.grano{display:none}}
+@media(max-width:820px){
+:root{--pie-b:calc(64px + env(safe-area-inset-bottom,0px))}
+/* reservar: barra propia abajo, no un boton suelto sobre el texto */
+.cta{left:0;right:0;bottom:0;justify-content:center;min-height:var(--pie-b);padding:0 20px env(safe-area-inset-bottom,0px);box-shadow:0 -1px 0 rgba(247,246,248,.4);font-size:17px}
+.por-frases .fr{bottom:max(calc(var(--vh)*.09),calc(var(--pie-b) + 14px))}
+/* boceto: el dibujo entra entre la frase de arriba y la nota de abajo */
+.dib{--w:min(94vw,calc((var(--vh)*.73 - var(--pie-b) - 82px)/1.57))}
+.bo .pie{left:0;right:0;width:auto;z-index:3;bottom:var(--pie-b);padding:8px 20px 10px;background:var(--papel) url(../img/ui/papel.webp) 0 0/900px}
+.quieto .dib{--w:94vw}
+/* proceso: cada foto va con su paso, nada queda fijo encima del texto */
+.pro .pro-g{display:flex;flex-direction:column}
+.pro .pro-v,.pro .pro-s,.pro .pro-l{display:contents}
+.pro .pro-g .pro-m{position:relative;inset:auto;flex:none;height:min(115vw,calc(var(--vh)*.62));clip-path:none;transition:none}
+.pro .pro-l li{min-height:0;justify-content:flex-start;padding:7vw 20px 15vw}
+.pro-m:nth-child(1){order:1}.pro-l li:nth-child(1){order:2}.pro-m:nth-child(2){order:3}.pro-l li:nth-child(2){order:4}.pro-m:nth-child(3){order:5}.pro-l li:nth-child(3){order:6}.pro-m:nth-child(4){order:7}.pro-l li:nth-child(4){order:8}.pro-m:nth-child(5){order:9}.pro-l li:nth-child(5){order:10}
+}
+
+/* telefono acostado: el boceto entra entero en el centro y las frases van a los lados */
+@media(orientation:landscape) and (max-height:500px){
+:root{--barra:56px;--pie-b:52px}
+.cta{min-height:var(--pie-b);padding-top:0;padding-bottom:0}
+.bo .dib{--w:calc((var(--vh) - var(--barra) - 66px)/1.57)}
+.bo .fr{left:20px;right:auto;top:34%;bottom:auto;width:calc(var(--eje) - var(--w-f) - 20px);height:auto;padding:0;background:none;font-size:clamp(17px,7vh,30px);line-height:1.08;--w-f:max(28vh,100px)}
+.bo .fr3{left:calc(var(--eje) + var(--w-f));right:20px;width:auto;padding:0}
+.bo .pie{left:0;right:0;width:auto;bottom:0;z-index:3;padding:7px 20px;background:var(--papel) url(../img/ui/papel.webp) 0 0/900px}
+}
+@media(max-width:820px) and (orientation:landscape) and (max-height:500px){
+.bo .dib{--w:calc((var(--vh) - var(--pie-b) - 50px)/1.57)}
+.bo .pie{bottom:var(--pie-b)}
+}

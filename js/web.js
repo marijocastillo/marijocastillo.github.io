@@ -18,6 +18,9 @@ const arriba = e => { let n = 0; while (e) { n += e.offsetTop; e = e.offsetParen
 
 /* ---------- escenas: cada una mide una vez y pinta con el scroll ---------- */
 const def = [];
+const vp = $('#vp'), vids = $$('video.v'), pb = $('.pausa-b'), grano = $('.grano'), tactil = matchMedia('(max-width:820px),(pointer:coarse)'), corto = matchMedia('(orientation:landscape) and (max-height:500px)'); let parado = quieto();
+const tapa = (v, si) => { if (v && v._tapado !== si) { v._tapado = si; turno() } };
+vids.forEach(v => { if (v.closest('.por-s')) v._tapado = true });
 const escena = (sel, hace) => $$(sel).forEach(e => { const pinta = hace(e); def.push({ e, pinta }) });
 
 // 1 · portada: primero sale el texto, despues la hoja de papel entra pareja hasta la aguja. Un gesto por vez.
@@ -26,13 +29,16 @@ escena('[data-por]', e => {
   return p => {
     const o0 = 1 - t(p, .01, .075), c = su(t(p, .06, .25));
     op(tx, o0); tr(tx, `translate3d(0,${(-(1 - o0) * V * .04).toFixed(1)}px,0)`); tx.inert = o0 < .1; ver(tx, o0 > 0); ver(gr, p < .5);
-    if (movil) { cp(pan, c <= 0 ? 'none' : `inset(0 0 ${(c * V * .4).toFixed(1)}px 0)`); tr(ag, `translate3d(0,${(-V * (.46 + c * .7)).toFixed(1)}px,0)`) }
+    if (movil) { cp(pan, c <= 0 ? 'none' : `inset(0 0 ${(c * V * .4).toFixed(1)}px 0)`); tr(ag, `translate3d(0,${(-V * (.6 + c * .6)).toFixed(1)}px,0)`) }
     else cp(pan, c <= 0 ? 'none' : `inset(0 0 0 ${(c * innerWidth * EJE).toFixed(1)}px)`);
     tr(z, `scale(${mix(1, 1.1, t(p, 0, .5)).toFixed(4)})`);
     [[.34, .46], [.55, .66], [.78, .88]].forEach(([a, b], i) => {
       const k = su(t(p, a, b)); cp(s[i], `inset(${((1 - k) * 100).toFixed(2)}% 0 0 0)`); ver(s[i], k > 0);
       tr(sv[i], `translate3d(0,${((1 - k) * 16).toFixed(2)}%,0) scale(1.06)`);
     });
+    const ks = [[.34, .46], [.55, .66], [.78, .88]].map(([a, b]) => su(t(p, a, b))), tel = tactil.matches;
+    tapa(vp, tel && ks[0] > 0);
+    sv.forEach((v, i) => tapa(v, ks[i] <= 0 || (ks[i + 1] || 0) >= (tel ? .01 : 1)));
     const o = [t(p, .24, .3) * (1 - t(p, .49, .53)), t(p, .54, .59) * (1 - t(p, .74, .77)), t(p, .78, .83)];
     fr.forEach((x, i) => { op(x, o[i]); ver(x, o[i] > 0) });
   };
@@ -50,9 +56,10 @@ escena('[data-hilo]', e => (p, d) => cp(e, `inset(0 0 ${((1 - t(p, -.1, .95)) * 
 escena('[data-bo]', e => {
   const lap = $('.lap', e), dibs = $$('.dib', e), agu = $('.agu', e), hilo = $('.hilo', e), ca = $('.corre.a', e), cb = $('.corre.b', e), fr = $$('.fr', e); let dH, aH;
   const f = pr => {
+    const acostado = corto.matches, tope = movil ? 6 : 62;
     const p = cl(pr), d = t(pr, movil ? -.1 : -.2, .5), s = t(p, .5, .62), w = su(t(p, .56, .76)), k = su(d);
-    const a0 = movil ? V * .17 : V * .1, a1 = movil ? V * .17 : V * .93 - dH, top = mix(a0, a1, k), pun = mix(a0 + (movil ? 0 : V * .02), a1 + dH, k), sal = pun + s * V * .62;
-    const z = movil ? 1 : mix(1, V * .84 / dH, w), ty = movil ? top : mix(top, V * .105, w); dibs.forEach(x => tr(x, `translate3d(0,${ty.toFixed(1)}px,0) scale(${z.toFixed(4)})`));
+    const a0 = acostado ? tope : movil ? V * .27 : V * .1, a1 = acostado ? tope : movil ? V * .27 : V * .93 - dH, top = mix(a0, a1, k), pun = mix(a0 + (movil ? 0 : V * .02), a1 + dH, k), sal = pun + s * V * .62;
+    const z = movil || acostado ? 1 : mix(1, V * .84 / dH, w), ty = movil || acostado ? top : mix(top, V * .105, w); dibs.forEach(x => tr(x, `translate3d(0,${ty.toFixed(1)}px,0) scale(${z.toFixed(4)})`));
     const al = V * (movil ? .08 : .13) * (1 - t(d, .9, 1));
     cp(lap, d >= 1 ? 'none' : `polygon(0 0,100% 0,100% ${(pun - al).toFixed(1)}px,44.8% ${pun.toFixed(1)}px,0 ${(pun - al).toFixed(1)}px)`);
     tr(agu, `translate3d(0,${(sal - aH).toFixed(1)}px,0)`); tr(hilo, `scaleY(${cl((sal - aH * .97) / V).toFixed(4)})`);
@@ -82,7 +89,7 @@ escena('[data-pausa]', e => { const m = $('.pausa-m', e); return (p, d) => tr(m,
 // 6 · proceso
 escena('[data-pro]', e => {
   const m = $$('.pro-m', e), li = $$('.pro-l li', e), h = $('.pro-h', e), a = $('.pro-a', e), g = $('.pro-g', e); let pos = [], g0, gH, aH;
-  const f = () => { const c = sy + V * (movil ? .82 : .62) - g0; let n = 0; pos.forEach((q, i) => { if (c > q) n = i }); if (f.n !== n) { f.n = n; m.forEach((x, i) => x.classList.toggle('ya', i <= n)) }
+  const f = () => { const c = sy + V * (movil ? .82 : .62) - g0; let n = 0; pos.forEach((q, i) => { if (c > q) n = i }); if (f.n !== n) { f.n = n; m.forEach((x, i) => { x.classList.toggle('ya', i <= n); if (x.firstElementChild.tagName === 'VIDEO') tapa(x.firstElementChild, !movil && i !== n) }) }
     if (!movil) { const l = cl(sy + V * .6 - g0, 0, gH); tr(h, `scaleY(${(Math.max(0, l - aH * .97) / gH).toFixed(4)})`); tr(a, `translate3d(0,${(l - aH).toFixed(1)}px,0)`); op(a, t(l, 0, aH)) } };
   f.mide = () => { g0 = arriba(g); gH = g.offsetHeight; aH = a.offsetHeight; pos = li.map(x => arriba(x) - g0) }; return f;
 });
@@ -138,15 +145,23 @@ const io = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) 
 $$('.sube:not(.tarde),figure.f,.con-f').forEach(e => io.observe(e));
 
 /* ---------- videos: se cargan cerca y corren solo a la vista ---------- */
-const vp = $('#vp'), vids = $$('video.v'), pb = $('.pausa-b'), grano = $('.grano'); let parado = quieto();
-const corre = v => { if (parado || !v._ve) v.pause(); else v.play().catch(() => {}) };
-const iv = new IntersectionObserver(l => l.forEach(x => { const v = x.target; if (x.isIntersecting && v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src } v._ve = x.isIntersecting; corre(v) }), { rootMargin: '25% 0px' });
-vids.forEach(v => iv.observe(v));
+const todos = [...(vp ? [vp] : []), ...vids];
+/* las capas que se abren con recorte no se miden solas: valen lo que vale su escena (si estan tapadas ya lo dice _tapado) */
+const base = v => (v.closest('.por-s') && vp) || (!movil && v.closest('.pro-s') && vids.find(x => x.closest('.pro-s'))) || v, aLaVista = v => base(v)._ve || 0;
+function turno() {
+  let l = todos.filter(v => !parado && !v._tapado && aLaVista(v) > .05 && !R.classList.contains('con-menu'));
+  if (tactil.matches && l.length > 1) l = [l.reduce((a, b) => aLaVista(b) > aLaVista(a) ? b : a)];
+  todos.forEach(v => { if (!l.includes(v)) { if (!v.paused) v.pause() } else if (v.paused) v.play().catch(() => {}) });
+}
+/* cuanto de cada video esta a la vista */
+const iv = new IntersectionObserver(x => { x.forEach(q => { q.target._ve = q.isIntersecting ? q.intersectionRect.height / Math.min(q.boundingClientRect.height || 1, innerHeight) : 0 }); turno() }, { threshold: [0, .1, .25, .4, .55, .7, .85, 1] });
+const cerca = new IntersectionObserver(x => x.forEach(q => { const v = q.target; if (q.isIntersecting && v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; turno() } }), { rootMargin: '25% 0px' });
+vids.forEach(v => { cerca.observe(v); iv.observe(v) });
 if (vp) {
   vp.src = `${RAIZ}video/portada-${matchMedia('(max-aspect-ratio:1/1)').matches ? 'alto' : 'ancho'}.mp4?v=${vp.dataset.v}`; vp._ve = true;
-  vp.addEventListener('playing', () => vp.classList.add('va'), { once: true }); new IntersectionObserver(l => { vp._ve = l[0].isIntersecting; corre(vp) }).observe(vp);
+  vp.addEventListener('playing', () => vp.classList.add('va'), { once: true }); iv.observe(vp);
   const rotulo = () => { pb.setAttribute('aria-pressed', parado); pb.firstElementChild.textContent = parado ? T.por.reproducir : T.por.pausar; grano.classList.toggle('va', !parado) };
-  pb.addEventListener('click', () => { parado = !parado; if (vp.preload === 'none') vp.preload = 'auto'; rotulo(); [vp, ...vids].forEach(corre) }); rotulo();
+  pb.addEventListener('click', () => { parado = !parado; if (vp.preload === 'none') vp.preload = 'auto'; rotulo(); turno() }); rotulo();
 }
 
 /* ---------- entrada del logo: la aguja sube, salen los filetes, se escriben las letras ---------- */
@@ -202,7 +217,7 @@ vi.addEventListener('keydown', e => { if (e.key === 'ArrowRight') muestra(k + 1,
 let px = null; vi.addEventListener('pointerdown', e => px = e.clientX); vi.addEventListener('pointerup', e => { if (px === null || e.target.closest('button')) return; const d = e.clientX - px; px = null; if (Math.abs(d) > 45) muestra(k + (d < 0 ? 1 : -1), d < 0 ? 1 : -1); else if (e.target.tagName === 'FIGURE') vi.close() }); im.draggable = false;
 
 /* ---------- menu ---------- */
-const mb = $('.menu-b'), me = $('#menu'), menu = a => { me.hidden = !a; mb.setAttribute('aria-expanded', a); mb.textContent = a ? T.menu.cerrar : T.menu.abrir; R.classList.toggle('con-menu', a); R.style.overflow = a ? 'hidden' : ''; $('#contenido').inert = a };
+const mb = $('.menu-b'), me = $('#menu'), menu = a => { me.hidden = !a; mb.setAttribute('aria-expanded', a); mb.textContent = a ? T.menu.cerrar : T.menu.abrir; R.classList.toggle('con-menu', a); R.style.overflow = a ? 'hidden' : ''; $('#contenido').inert = a; turno() };
 mb.onclick = () => menu(me.hidden); me.addEventListener('click', e => { if (e.target.closest('a')) menu(false) }); addEventListener('keydown', e => { if (e.key === 'Escape' && !me.hidden) { menu(false); mb.focus() } });
 
 /* ---------- cita: valida, arma el mensaje y lo abre en WhatsApp o en el correo. Nada se guarda ni se manda a otro lado ---------- */
