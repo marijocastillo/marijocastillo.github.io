@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://marijocastillo.github.io/sitemap.xml
