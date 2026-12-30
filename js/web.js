@@ -54,7 +54,7 @@ escena('[data-hilo]', e => (p, d) => cp(e, `inset(0 0 ${((1 - t(p, -.1, .95)) * 
 
 // 3 · la aguja dibuja y la linea pasa a hilo
 escena('[data-bo]', e => {
-  const lap = $('.lap', e), dibs = $$('.dib', e), agu = $('.agu', e), hilo = $('.hilo', e), ca = $('.corre.a', e), cb = $('.corre.b', e), fr = $$('.fr', e); let dH, aH;
+  const lap = $('.lap', e), dibs = $$('.dib', e), agu = $('.agu', e), hilo = $('.hilo', e), pie = $('.pie', e), ca = $('.corre.a', e), cb = $('.corre.b', e), fr = $$('.fr', e); let dH, aH;
   const f = pr => {
     const acostado = corto.matches, tope = movil ? 6 : 62;
     const p = cl(pr), d = t(pr, movil ? -.1 : -.2, .5), s = t(p, .5, .62), w = su(t(p, .56, .76)), k = su(d);
@@ -64,7 +64,7 @@ escena('[data-bo]', e => {
     cp(lap, d >= 1 ? 'none' : `polygon(0 0,100% 0,100% ${(pun - al).toFixed(1)}px,44.8% ${pun.toFixed(1)}px,0 ${(pun - al).toFixed(1)}px)`);
     tr(agu, `translate3d(0,${(sal - aH).toFixed(1)}px,0)`); tr(hilo, `scaleY(${cl((sal - aH * .97) / V).toFixed(4)})`);
     const x = mix(W * 1.04, W * EJE, w).toFixed(1); tr(ca, `translate3d(${x}px,0,0)`); tr(cb, `translate3d(${-x}px,0,0)`);
-    const o = [t(pr, movil ? -.1 : -.06, 0) * (1 - t(p, .22, .25)), t(p, .27, .3) * (1 - t(p, .55, .58)), t(p, .72, .77)]; fr.forEach((q, i) => op(q, o[i]));
+    const o = [t(pr, movil ? -.1 : -.06, 0) * (1 - t(p, .22, .25)), t(p, .27, .3) * (1 - t(p, .55, .58)), t(p, .72, .77)]; fr.forEach((q, i) => op(q, o[i])); op(pie, t(p, .27, .3));
   };
   f.mide = () => { dH = dibs[0].offsetHeight; aH = agu.offsetHeight }; return f;
 });
